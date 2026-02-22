@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Lost Places CMS</title>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-secondary: #111111;
+            --bg-card: #1a1a1a;
+            --bg-input: #222222;
+            --text-primary: #f5f5f5;
+            --text-secondary: #999999;
+            --accent: #c9a962;
+            --accent-dim: #8a7340;
+            --danger: #c94a4a;
+            --danger-dim: #8a3030;
+            --success: #4ac962;
+        }
+        body {
+            font-family: 'DM Sans', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        /* Login */
+        .login-wrapper {
+            min-height: 100vh; display: flex; align-items: center; justify-content: center;
+            background: linear-gradient(180deg, var(--bg-primary), var(--bg-secondary));
+        }
+        .login-box {
+            background: var(--bg-card); border-radius: 16px; padding: 3rem;
+            width: 100%; max-width: 400px; border: 1px solid rgba(255,255,255,0.05);
+            text-align: center;
+        }
+        .login-box h1 { font-family: 'Anton', sans-serif; font-size: 2rem; font-weight: 400; margin-bottom: 0.5rem; }
+        .login-box h1 span { color: var(--accent); }
+        .login-box p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 2rem; }
+        .login-box .login-icon {
+            width: 80px; height: 80px; margin: 0 auto 1.5rem; border-radius: 50%;
+            background: var(--bg-input); display: flex; align-items: center; justify-content: center;
+        }
+        .login-box .login-icon svg { width: 36px; height: 36px; stroke: var(--accent); }
+        .login-error { color: var(--danger); font-size: 0.85rem; margin-bottom: 1rem; display: none; }
+
+        /* Forms */
+        .form-group { margin-bottom: 1.2rem; text-align: left; }
+        .form-group label { display: block; font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 0.4rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        input[type="text"], input[type="password"], input[type="email"], textarea, select {
+            width: 100%; padding: 0.8rem 1rem; background: var(--bg-input); border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 8px; color: var(--text-primary); font-family: inherit; font-size: 0.95rem;
+            transition: border-color 0.3s;
+        }
+        input:focus, textarea:focus, select:focus { outline: none; border-color: var(--accent); }
+        textarea { resize: vertical; min-height: 120px; }
+        select { cursor: pointer; }
+        select option { background: var(--bg-input); }
+
+        .btn {
+            display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.8rem 1.5rem;
+            border: none; border-radius: 8px; font-family: inherit; font-size: 0.9rem;
+            font-weight: 600; cursor: pointer; transition: all 0.3s;
+        }
+        .btn-primary { background: var(--accent); color: var(--bg-primary); }
+        .btn-primary:hover { background: var(--accent-dim); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: var(--danger-dim); }
+        .btn-outline { background: transparent; color: var(--text-secondary); border: 1px solid rgba(255,255,255,0.1); }
+        .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+        .btn-sm { padding: 0.5rem 1rem; font-size: 0.8rem; }
+        .btn-block { width: 100%; justify-content: center; }
+
+        /* Admin layout */
+        .admin-wrapper { display: none; }
+        .admin-header {
+            background: rgba(10,10,10,0.95); backdrop-filter: blur(20px);
+            border-bottom: 1px solid rgba(255,255,255,0.05); padding: 1rem 2rem;
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0; z-index: 100;
+        }
+        .admin-header h1 { font-family: 'Anton', sans-serif; font-size: 1.4rem; font-weight: 400; }
+        .admin-header h1 span { color: var(--accent); }
+        .admin-header-actions { display: flex; gap: 0.8rem; align-items: center; }
+
+        .admin-nav {
+            background: var(--bg-secondary); border-bottom: 1px solid rgba(255,255,255,0.05);
+            padding: 0 2rem; display: flex; gap: 0;
+        }
+        .admin-nav button {
+            background: none; border: none; color: var(--text-secondary); font-family: inherit;
+            font-size: 0.9rem; padding: 1rem 1.5rem; cursor: pointer; transition: all 0.3s;
+            border-bottom: 2px solid transparent; font-weight: 500;
+        }
+        .admin-nav button:hover { color: var(--text-primary); }
+        .admin-nav button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+        .admin-content { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        .tab-panel { display: none; }
+        .tab-panel.active { display: block; }
+
+        /* Cards & Lists */
+        .admin-card {
+            background: var(--bg-card); border-radius: 12px; padding: 1.5rem;
+            border: 1px solid rgba(255,255,255,0.05); margin-bottom: 1.5rem;
+        }
+        .admin-card h3 { font-family: 'Anton', sans-serif; font-size: 1.2rem; font-weight: 400; margin-bottom: 1rem; }
+
+        .item-list { display: flex; flex-direction: column; gap: 1rem; }
+        .item-row {
+            display: flex; align-items: center; gap: 1rem; padding: 1rem;
+            background: var(--bg-secondary); border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.03); transition: border-color 0.3s;
+        }
+        .item-row:hover { border-color: rgba(255,255,255,0.08); }
+        .item-thumb { width: 80px; height: 60px; border-radius: 6px; overflow: hidden; flex-shrink: 0; background: var(--bg-input); }
+        .item-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .item-info { flex: 1; min-width: 0; }
+        .item-info h4 { font-size: 1rem; margin-bottom: 0.2rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .item-info p { font-size: 0.8rem; color: var(--text-secondary); }
+        .item-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+
+        /* Image grid for gallery editor */
+        .image-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 0.8rem; margin-top: 1rem; }
+        .image-grid-item {
+            aspect-ratio: 1; border-radius: 8px; overflow: hidden; position: relative;
+            background: var(--bg-input); cursor: pointer;
+        }
+        .image-grid-item img { width: 100%; height: 100%; object-fit: cover; }
+        .image-grid-item .delete-overlay {
+            position: absolute; inset: 0; background: rgba(201,74,74,0.8); display: flex;
+            align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s;
+        }
+        .image-grid-item:hover .delete-overlay { opacity: 1; }
+        .image-grid-item .delete-overlay svg { width: 24px; height: 24px; stroke: white; }
+
+        /* Toast notification */
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem; padding: 1rem 1.5rem;
+            background: var(--bg-card); border: 1px solid var(--accent); border-radius: 8px;
+            color: var(--text-primary); font-size: 0.9rem; z-index: 9999;
+            transform: translateY(120%); transition: transform 0.3s ease; box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .toast.show { transform: translateY(0); }
+
+        /* Modal/Dialog */
+        .dialog-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); z-index: 500;
+            display: none; align-items: center; justify-content: center; padding: 2rem;
+        }
+        .dialog-overlay.active { display: flex; }
+        .dialog-box {
+            background: var(--bg-card); border-radius: 16px; padding: 2rem;
+            width: 100%; max-width: 600px; border: 1px solid rgba(255,255,255,0.05);
+            max-height: 90vh; overflow-y: auto;
+        }
+        .dialog-box h2 { font-family: 'Anton', sans-serif; font-size: 1.5rem; font-weight: 400; margin-bottom: 1.5rem; }
+        .dialog-actions { display: flex; gap: 0.8rem; justify-content: flex-end; margin-top: 1.5rem; }
+
+        /* File input styling */
+        .file-input-wrapper {
+            position: relative; border: 2px dashed rgba(255,255,255,0.1); border-radius: 8px;
+            padding: 2rem; text-align: center; cursor: pointer; transition: border-color 0.3s;
+        }
+        .file-input-wrapper:hover { border-color: var(--accent); }
+        .file-input-wrapper input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+        .file-input-wrapper p { color: var(--text-secondary); font-size: 0.9rem; }
+        .file-input-wrapper .file-icon { margin-bottom: 0.5rem; }
+        .file-input-wrapper .file-icon svg { width: 32px; height: 32px; stroke: var(--text-secondary); }
+
+        .preview-image { max-width: 200px; max-height: 150px; border-radius: 8px; margin-top: 1rem; object-fit: cover; }
+
+        .empty-state { text-align: center; padding: 3rem; color: var(--text-secondary); }
+        .empty-state svg { width: 48px; height: 48px; stroke: var(--text-secondary); margin-bottom: 1rem; opacity: 0.5; }
+        .empty-state p { font-size: 0.95rem; }
+
+        .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 4px; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(201,169,98,0.15); color: var(--accent); }
+
+        @media (max-width: 768px) {
+            .admin-content { padding: 1rem; }
+            .item-row { flex-wrap: wrap; }
+            .item-actions { width: 100%; justify-content: flex-end; }
+            .admin-nav { overflow-x: auto; }
+            .dialog-box { padding: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-wrapper" id="loginScreen">
+    <div class="login-box">
+        <div class="login-icon">
+            <svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+        </div>
+        <h1>Lost <span>Places</span></h1>
+        <p>CMS Admin-Bereich</p>
+        <div class="login-error" id="loginError">Falsches Passwort</div>
+        <form onsubmit="doLogin(event)">
+            <div class="form-group">
+                <label>Passwort</label>
+                <input type="password" id="loginPassword" placeholder="Passwort eingeben..." autofocus>
+            </div>
+            <button type="submit" class="btn btn-primary btn-block">Anmelden</button>
+        </form>
+    </div>
+</div>
+
+<!-- ADMIN DASHBOARD -->
+<div class="admin-wrapper" id="adminDashboard">
+    <div class="admin-header">
+        <h1>Lost <span>Places</span> CMS</h1>
+        <div class="admin-header-actions">
+            <a href="/" class="btn btn-outline btn-sm" target="_blank">Seite ansehen</a>
+            <button class="btn btn-outline btn-sm" onclick="doLogout()">Abmelden</button>
+        </div>
+    </div>
+
+    <div class="admin-nav">
+        <button class="active" onclick="switchTab('blog', this)">Blog</button>
+        <button onclick="switchTab('galleries', this)">Galerien</button>
+        <button onclick="switchTab('settings', this)">Einstellungen</button>
+    </div>
+
+    <div class="admin-content">
+        <!-- BLOG TAB -->
+        <div class="tab-panel active" id="tab-blog">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <h2 style="font-family:'Anton',sans-serif; font-weight:400; font-size:1.8rem;">Blog-Beiträge</h2>
+                <button class="btn btn-primary" onclick="openBlogDialog()">+ Neuer Beitrag</button>
+            </div>
+            <div class="item-list" id="blogList"></div>
+        </div>
+
+        <!-- GALLERIES TAB -->
+        <div class="tab-panel" id="tab-galleries">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem;">
+                <h2 style="font-family:'Anton',sans-serif; font-weight:400; font-size:1.8rem;">Galerien</h2>
+                <button class="btn btn-primary" onclick="openGalleryDialog()">+ Neue Galerie</button>
+            </div>
+            <div class="item-list" id="galleryList"></div>
+        </div>
+
+        <!-- SETTINGS TAB -->
+        <div class="tab-panel" id="tab-settings">
+            <h2 style="font-family:'Anton',sans-serif; font-weight:400; font-size:1.8rem; margin-bottom:1.5rem;">Einstellungen</h2>
+
+            <div class="admin-card">
+                <h3>Seiten-Einstellungen</h3>
+                <form onsubmit="saveSettings(event)">
+                    <div class="form-group">
+                        <label>Seitentitel</label>
+                        <input type="text" id="settSiteTitle">
+                    </div>
+                    <div class="form-group">
+                        <label>Hero-Titel (HTML erlaubt: &lt;span&gt; für Akzentfarbe)</label>
+                        <input type="text" id="settHeroTitle">
+                    </div>
+                    <div class="form-group">
+                        <label>Hero-Untertitel</label>
+                        <input type="text" id="settHeroSubtitle">
+                    </div>
+                    <div class="form-group">
+                        <label>Über mich - Titel</label>
+                        <input type="text" id="settAboutTitle">
+                    </div>
+                    <div class="form-group">
+                        <label>Über mich - Text</label>
+                        <textarea id="settAboutText" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Kontakt E-Mail</label>
+                        <input type="email" id="settContactEmail">
+                    </div>
+                    <div class="form-group">
+                        <label>Footer-Text</label>
+                        <input type="text" id="settFooterText">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Speichern</button>
+                </form>
+            </div>
+
+            <div class="admin-card">
+                <h3>Passwort ändern</h3>
+                <form onsubmit="changePassword(event)">
+                    <div class="form-group">
+                        <label>Aktuelles Passwort</label>
+                        <input type="password" id="settCurrentPw">
+                    </div>
+                    <div class="form-group">
+                        <label>Neues Passwort</label>
+                        <input type="password" id="settNewPw">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Passwort ändern</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- BLOG DIALOG -->
+<div class="dialog-overlay" id="blogDialog">
+    <div class="dialog-box">
+        <h2 id="blogDialogTitle">Neuer Blog-Beitrag</h2>
+        <input type="hidden" id="blogEditId">
+        <div class="form-group">
+            <label>Titel</label>
+            <input type="text" id="blogTitle" placeholder="Beitragstitel...">
+        </div>
+        <div class="form-group">
+            <label>Kategorie</label>
+            <select id="blogCategory">
+                <option value="Urbex">Urbex</option>
+                <option value="Lost Places">Lost Places</option>
+                <option value="Fotografie">Fotografie</option>
+                <option value="Abenteuer">Abenteuer</option>
+                <option value="Tipps">Tipps</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Kurzbeschreibung</label>
+            <input type="text" id="blogExcerpt" placeholder="Kurzer Teaser-Text...">
+        </div>
+        <div class="form-group">
+            <label>Beitragsbild</label>
+            <div class="file-input-wrapper">
+                <div class="file-icon"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></div>
+                <p>Bild auswählen oder hierher ziehen</p>
+                <input type="file" id="blogImage" accept="image/*" onchange="previewFile(this, 'blogImagePreview')">
+            </div>
+            <img id="blogImagePreview" class="preview-image" style="display:none">
+        </div>
+        <div class="form-group">
+            <label>Inhalt (HTML)</label>
+            <textarea id="blogContent" rows="8" placeholder="<p>Dein Beitragsinhalt...</p>"></textarea>
+        </div>
+        <div class="form-group">
+            <label>Bild in Inhalt einfügen</label>
+            <div class="file-input-wrapper">
+                <div class="file-icon"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path></svg></div>
+                <p>Bild hochladen und als HTML einfügen</p>
+                <input type="file" accept="image/*" onchange="uploadContentImage(this)">
+            </div>
+        </div>
+        <div class="dialog-actions">
+            <button class="btn btn-outline" onclick="closeBlogDialog()">Abbrechen</button>
+            <button class="btn btn-primary" onclick="saveBlogPost()">Speichern</button>
+        </div>
+    </div>
+</div>
+
+<!-- GALLERY DIALOG -->
+<div class="dialog-overlay" id="galleryDialog">
+    <div class="dialog-box">
+        <h2 id="galleryDialogTitle">Neue Galerie</h2>
+        <input type="hidden" id="galleryEditId">
+        <div class="form-group">
+            <label>Galerie-Titel</label>
+            <input type="text" id="galleryTitle" placeholder="z.B. Verlassenes Krankenhaus">
+        </div>
+        <div class="form-group">
+            <label>Beschreibung</label>
+            <input type="text" id="galleryDescription" placeholder="Kurze Beschreibung...">
+        </div>
+        <div class="form-group">
+            <label>Cover-Bild</label>
+            <div class="file-input-wrapper">
+                <div class="file-icon"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg></div>
+                <p>Cover-Bild auswählen</p>
+                <input type="file" id="galleryCover" accept="image/*" onchange="previewFile(this, 'galleryCoverPreview')">
+            </div>
+            <img id="galleryCoverPreview" class="preview-image" style="display:none">
+        </div>
+        <div class="dialog-actions">
+            <button class="btn btn-outline" onclick="closeGalleryDialog()">Abbrechen</button>
+            <button class="btn btn-primary" onclick="saveGallery()">Speichern</button>
+        </div>
+    </div>
+</div>
+
+<!-- GALLERY IMAGE MANAGER DIALOG -->
+<div class="dialog-overlay" id="galleryImagesDialog">
+    <div class="dialog-box" style="max-width:800px;">
+        <h2 id="galleryImagesTitle">Bilder verwalten</h2>
+        <input type="hidden" id="galleryImagesId">
+        <div class="form-group">
+            <label>Neue Bilder hinzufügen</label>
+            <div class="file-input-wrapper">
+                <div class="file-icon"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4v16m8-8H4"></path></svg></div>
+                <p>Bilder auswählen (mehrere möglich)</p>
+                <input type="file" id="galleryNewImages" accept="image/*" multiple onchange="uploadGalleryImages()">
+            </div>
+        </div>
+        <div id="galleryImagesGrid" class="image-grid"></div>
+        <div class="dialog-actions">
+            <button class="btn btn-outline" onclick="closeGalleryImagesDialog()">Schließen</button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+// --- API helpers ---
+async function api(url, options = {}) {
+    const res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...options });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Fehler');
+    return data;
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function previewFile(input, previewId) {
+    const preview = document.getElementById(previewId);
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => { preview.src = e.target.result; preview.style.display = 'block'; };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+// --- Auth ---
+async function checkAuth() {
+    try {
+        const data = await api('/api/auth-check');
+        if (data.authenticated) {
+            showAdmin();
+        }
+    } catch (e) {}
+}
+
+async function doLogin(e) {
+    e.preventDefault();
+    const pw = document.getElementById('loginPassword').value;
+    try {
+        await api('/api/login', { method: 'POST', body: JSON.stringify({ password: pw }) });
+        showAdmin();
+    } catch (err) {
+        document.getElementById('loginError').style.display = 'block';
+        document.getElementById('loginError').textContent = err.message;
+    }
+}
+
+async function doLogout() {
+    await api('/api/logout', { method: 'POST' });
+    document.getElementById('loginScreen').style.display = '';
+    document.getElementById('adminDashboard').style.display = 'none';
+    document.getElementById('loginPassword').value = '';
+}
+
+function showAdmin() {
+    document.getElementById('loginScreen').style.display = 'none';
+    document.getElementById('adminDashboard').style.display = 'block';
+    loadBlog();
+    loadGalleries();
+    loadSettings();
+}
+
+// --- Tabs ---
+function switchTab(tab, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.admin-nav button').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    btn.classList.add('active');
+}
+
+// --- Blog ---
+let blogPosts = [];
+
+async function loadBlog() {
+    blogPosts = await api('/api/blog');
+    renderBlogList();
+}
+
+function renderBlogList() {
+    const list = document.getElementById('blogList');
+    if (blogPosts.length === 0) {
+        list.innerHTML = '<div class="empty-state"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"></path></svg><p>Noch keine Blog-Beiträge vorhanden</p></div>';
+        return;
+    }
+    list.innerHTML = blogPosts.map(post => `
+        <div class="item-row">
+            <div class="item-thumb">${post.image ? `<img src="${post.image}" alt="">` : ''}</div>
+            <div class="item-info">
+                <h4>${esc(post.title)}</h4>
+                <p><span class="badge">${esc(post.category)}</span> &middot; ${esc(post.date)}</p>
+            </div>
+            <div class="item-actions">
+                <button class="btn btn-outline btn-sm" onclick="editBlogPost('${post.id}')">Bearbeiten</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteBlogPost('${post.id}')">Löschen</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openBlogDialog(post) {
+    document.getElementById('blogDialogTitle').textContent = post ? 'Beitrag bearbeiten' : 'Neuer Blog-Beitrag';
+    document.getElementById('blogEditId').value = post ? post.id : '';
+    document.getElementById('blogTitle').value = post ? post.title : '';
+    document.getElementById('blogCategory').value = post ? post.category : 'Urbex';
+    document.getElementById('blogExcerpt').value = post ? post.excerpt : '';
+    document.getElementById('blogContent').value = post ? post.content : '';
+    document.getElementById('blogImage').value = '';
+    const preview = document.getElementById('blogImagePreview');
+    if (post && post.image) { preview.src = post.image; preview.style.display = 'block'; }
+    else { preview.style.display = 'none'; }
+    document.getElementById('blogDialog').classList.add('active');
+}
+
+function closeBlogDialog() {
+    document.getElementById('blogDialog').classList.remove('active');
+}
+
+function editBlogPost(id) {
+    const post = blogPosts.find(p => p.id === id);
+    if (post) openBlogDialog(post);
+}
+
+async function saveBlogPost() {
+    const id = document.getElementById('blogEditId').value;
+    const formData = new FormData();
+    formData.append('title', document.getElementById('blogTitle').value);
+    formData.append('category', document.getElementById('blogCategory').value);
+    formData.append('excerpt', document.getElementById('blogExcerpt').value);
+    formData.append('content', document.getElementById('blogContent').value);
+    const fileInput = document.getElementById('blogImage');
+    if (fileInput.files[0]) formData.append('image', fileInput.files[0]);
+
+    const url = id ? `/api/blog/${id}` : '/api/blog';
+    const method = id ? 'PUT' : 'POST';
+    await fetch(url, { method, body: formData });
+    closeBlogDialog();
+    showToast(id ? 'Beitrag aktualisiert' : 'Beitrag erstellt');
+    loadBlog();
+}
+
+async function deleteBlogPost(id) {
+    if (!confirm('Beitrag wirklich löschen?')) return;
+    await api(`/api/blog/${id}`, { method: 'DELETE' });
+    showToast('Beitrag gelöscht');
+    loadBlog();
+}
+
+async function uploadContentImage(input) {
+    if (!input.files[0]) return;
+    const formData = new FormData();
+    formData.append('file', input.files[0]);
+    const res = await fetch('/api/upload', { method: 'POST', body: formData });
+    const data = await res.json();
+    if (data.url) {
+        const contentEl = document.getElementById('blogContent');
+        contentEl.value += `\n<p><img src="${data.url}" alt=""></p>`;
+        showToast('Bild eingefügt');
+    }
+    input.value = '';
+}
+
+// --- Galleries ---
+let galleries = [];
+
+async function loadGalleries() {
+    galleries = await api('/api/galleries');
+    renderGalleryList();
+}
+
+function renderGalleryList() {
+    const list = document.getElementById('galleryList');
+    if (galleries.length === 0) {
+        list.innerHTML = '<div class="empty-state"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg><p>Noch keine Galerien vorhanden</p></div>';
+        return;
+    }
+    list.innerHTML = galleries.map(g => `
+        <div class="item-row">
+            <div class="item-thumb"><img src="${g.cover}" alt=""></div>
+            <div class="item-info">
+                <h4>${esc(g.title)}</h4>
+                <p>${g.images.length} Fotos${g.description ? ' &middot; ' + esc(g.description) : ''}</p>
+            </div>
+            <div class="item-actions">
+                <button class="btn btn-outline btn-sm" onclick="openGalleryImages('${g.id}')">Bilder</button>
+                <button class="btn btn-outline btn-sm" onclick="editGallery('${g.id}')">Bearbeiten</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteGallery('${g.id}')">Löschen</button>
+            </div>
+        </div>
+    `).join('');
+}
+
+function openGalleryDialog(gallery) {
+    document.getElementById('galleryDialogTitle').textContent = gallery ? 'Galerie bearbeiten' : 'Neue Galerie';
+    document.getElementById('galleryEditId').value = gallery ? gallery.id : '';
+    document.getElementById('galleryTitle').value = gallery ? gallery.title : '';
+    document.getElementById('galleryDescription').value = gallery ? gallery.description : '';
+    document.getElementById('galleryCover').value = '';
+    const preview = document.getElementById('galleryCoverPreview');
+    if (gallery && gallery.cover) { preview.src = gallery.cover; preview.style.display = 'block'; }
+    else { preview.style.display = 'none'; }
+    document.getElementById('galleryDialog').classList.add('active');
+}
+
+function closeGalleryDialog() {
+    document.getElementById('galleryDialog').classList.remove('active');
+}
+
+function editGallery(id) {
+    const g = galleries.find(g => g.id === id);
+    if (g) openGalleryDialog(g);
+}
+
+async function saveGallery() {
+    const id = document.getElementById('galleryEditId').value;
+    const formData = new FormData();
+    formData.append('title', document.getElementById('galleryTitle').value);
+    formData.append('description', document.getElementById('galleryDescription').value);
+    const fileInput = document.getElementById('galleryCover');
+    if (fileInput.files[0]) formData.append('cover', fileInput.files[0]);
+
+    const url = id ? `/api/galleries/${id}` : '/api/galleries';
+    const method = id ? 'PUT' : 'POST';
+    await fetch(url, { method, body: formData });
+    closeGalleryDialog();
+    showToast(id ? 'Galerie aktualisiert' : 'Galerie erstellt');
+    loadGalleries();
+}
+
+async function deleteGallery(id) {
+    if (!confirm('Galerie wirklich löschen?')) return;
+    await api(`/api/galleries/${id}`, { method: 'DELETE' });
+    showToast('Galerie gelöscht');
+    loadGalleries();
+}
+
+// --- Gallery Images ---
+function openGalleryImages(id) {
+    const g = galleries.find(g => g.id === id);
+    if (!g) return;
+    document.getElementById('galleryImagesId').value = id;
+    document.getElementById('galleryImagesTitle').textContent = g.title + ' - Bilder';
+    renderGalleryImages(g);
+    document.getElementById('galleryImagesDialog').classList.add('active');
+}
+
+function closeGalleryImagesDialog() {
+    document.getElementById('galleryImagesDialog').classList.remove('active');
+    document.getElementById('galleryNewImages').value = '';
+}
+
+function renderGalleryImages(gallery) {
+    const grid = document.getElementById('galleryImagesGrid');
+    if (gallery.images.length === 0) {
+        grid.innerHTML = '<div class="empty-state"><p>Noch keine Bilder in dieser Galerie</p></div>';
+        return;
+    }
+    grid.innerHTML = gallery.images.map((img, i) => `
+        <div class="image-grid-item" onclick="deleteGalleryImage('${gallery.id}', ${i})">
+            <img src="${img}" alt="">
+            <div class="delete-overlay"><svg fill="none" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg></div>
+        </div>
+    `).join('');
+}
+
+async function uploadGalleryImages() {
+    const id = document.getElementById('galleryImagesId').value;
+    const fileInput = document.getElementById('galleryNewImages');
+    if (!fileInput.files.length) return;
+    const formData = new FormData();
+    for (const file of fileInput.files) formData.append('images', file);
+    const res = await fetch(`/api/galleries/${id}/images`, { method: 'POST', body: formData });
+    const gallery = await res.json();
+    fileInput.value = '';
+    renderGalleryImages(gallery);
+    showToast(`${gallery.images.length} Bilder in der Galerie`);
+    loadGalleries();
+}
+
+async function deleteGalleryImage(galleryId, imgIdx) {
+    if (!confirm('Bild aus der Galerie entfernen?')) return;
+    const res = await fetch(`/api/galleries/${galleryId}/images/${imgIdx}`, { method: 'DELETE' });
+    const gallery = await res.json();
+    renderGalleryImages(gallery);
+    showToast('Bild entfernt');
+    loadGalleries();
+}
+
+// --- Settings ---
+async function loadSettings() {
+    const s = await api('/api/settings');
+    document.getElementById('settSiteTitle').value = s.siteTitle || '';
+    document.getElementById('settHeroTitle').value = s.heroTitle || '';
+    document.getElementById('settHeroSubtitle').value = s.heroSubtitle || '';
+    document.getElementById('settAboutTitle').value = s.aboutTitle || '';
+    document.getElementById('settAboutText').value = s.aboutText || '';
+    document.getElementById('settContactEmail').value = s.contactEmail || '';
+    document.getElementById('settFooterText').value = s.footerText || '';
+}
+
+async function saveSettings(e) {
+    e.preventDefault();
+    await api('/api/settings', {
+        method: 'PUT',
+        body: JSON.stringify({
+            siteTitle: document.getElementById('settSiteTitle').value,
+            heroTitle: document.getElementById('settHeroTitle').value,
+            heroSubtitle: document.getElementById('settHeroSubtitle').value,
+            aboutTitle: document.getElementById('settAboutTitle').value,
+            aboutText: document.getElementById('settAboutText').value,
+            contactEmail: document.getElementById('settContactEmail').value,
+            footerText: document.getElementById('settFooterText').value
+        })
+    });
+    showToast('Einstellungen gespeichert');
+}
+
+async function changePassword(e) {
+    e.preventDefault();
+    try {
+        await api('/api/change-password', {
+            method: 'PUT',
+            body: JSON.stringify({
+                currentPassword: document.getElementById('settCurrentPw').value,
+                newPassword: document.getElementById('settNewPw').value
+            })
+        });
+        document.getElementById('settCurrentPw').value = '';
+        document.getElementById('settNewPw').value = '';
+        showToast('Passwort geändert');
+    } catch (err) {
+        showToast(err.message);
+    }
+}
+
+// --- Helpers ---
+function esc(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+}
+
+// --- Init ---
+checkAuth();
+</script>
+</body>
+</html>
