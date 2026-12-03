@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lost&amp;Found</string>
+    <string name="widget_name">Lost&amp;Found – Galerie</string>
+    <string name="widget_description">Zufällige Fotos aus deiner Urbex-Galerie</string>
+    <string name="widget_brand">LOST&amp;FOUND</string>
+    <string name="widget_loading">Lade vergessene Orte…</string>
+    <string name="widget_offline_title">Keine Verbindung</string>
+    <string name="widget_offline_meta">TIPPEN ZUM ÖFFNEN · ↻ NEU LADEN</string>
+    <string name="widget_shuffle">Nächstes Foto</string>
+    <string name="main_title">Vergessene Orte.</string>
+    <string name="main_text">Lege das Widget auf deinen Homescreen: lange auf eine freie Stelle tippen → Widgets → Lost&amp;Found. Es zeigt zufällige Fotos aus deiner Galerie. Tippen aufs Foto öffnet das Album, der Pfeil lädt ein neues Foto.</string>
+    <string name="main_pin">Widget hinzufügen</string>
+    <string name="main_site">Website öffnen</string>
+</resources>

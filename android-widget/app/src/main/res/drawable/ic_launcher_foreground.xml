@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stilisierte, leere Fensteröffnung als Symbol für verlassene Orte -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/accent"
+        android:strokeWidth="3"
+        android:pathData="M38,74 L38,46 A16,16 0 0,1 70,46 L70,74 Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="@color/accent_dim"
+        android:strokeWidth="2"
+        android:pathData="M54,30 L54,74 M38,56 L70,56" />
+    <path
+        android:fillColor="@color/text_primary"
+        android:pathData="M44,62 L50,58 L48,66 Z" />
+</vector>

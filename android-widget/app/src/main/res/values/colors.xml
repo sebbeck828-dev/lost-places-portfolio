@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Farbwerte aus der Website (index.html :root) -->
+<resources>
+    <color name="bg_deep">#0A0908</color>
+    <color name="bg_card">#1A1714</color>
+    <color name="border">#2A2520</color>
+    <color name="text_primary">#C8B8A0</color>
+    <color name="text_secondary">#8A7E6E</color>
+    <color name="text_muted">#5A5248</color>
+    <color name="accent">#C4956A</color>
+    <color name="accent_dim">#8A6A4A</color>
+</resources>
