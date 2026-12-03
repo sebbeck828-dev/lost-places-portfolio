@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DEL2 Bad Nauheim</string>
+    <string name="widget_name">EC Bad Nauheim – DEL2</string>
+    <string name="widget_description">Spielstände, Spielplan und Tabelle</string>
+    <string name="refresh">Aktualisieren</string>
+    <string name="main_title">EC Bad Nauheim</string>
+    <string name="main_text">Die Daten kommen von API-Sports (Eishockey). Lege dort ein kostenloses Konto an, kopiere deinen API-Schlüssel aus dem Dashboard und füge ihn hier ein.</string>
+    <string name="main_key_hint">API-Schlüssel</string>
+    <string name="main_save">Speichern &amp; testen</string>
+    <string name="main_get_key">Kostenlosen Schlüssel holen</string>
+    <string name="main_pin">Widget hinzufügen</string>
+    <string name="main_no_key">Noch kein Schlüssel eingetragen.</string>
+    <string name="main_checking">Prüfe Verbindung…</string>
+    <string name="main_ok">✓ Verbunden: %1$s, Saison %2$d/%3$d</string>
+</resources>
