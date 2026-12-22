@@ -148,16 +148,20 @@ function fillGrid(grid, photos) {
   }));
 }
 
-function setUpArchive(albums, all) {
+function setUpArchive(photos) {
   const grid = $("archiv").querySelector(".grid");
-  fillGrid(grid, all);
-  if (albums.length < 2) return;
-  $("filter").append(...[{ title: "Alle", photos: all }, ...albums].map((album, i) => {
-    const el = make("button", { textContent: album.title });
+  fillGrid(grid, photos);
+  // Leere Kategorien bleiben unsichtbar.
+  const groups = site.categories
+    .map(({ id, title }) => ({ title, photos: photos.filter((p) => p.category === id) }))
+    .filter((g) => g.photos.length);
+  if (!groups.length) return;
+  $("filter").append(...[{ title: "Alle", photos }, ...groups].map((group, i) => {
+    const el = make("button", { textContent: group.title });
     el.setAttribute("aria-pressed", i === 0);
     el.onclick = () => {
       for (const b of $("filter").children) b.setAttribute("aria-pressed", b === el);
-      fillGrid(grid, album.photos);
+      fillGrid(grid, group.photos);
     };
     return el;
   }));
@@ -276,7 +280,10 @@ async function main() {
     posts = data.posts.filter((p) => p.published || preview).sort((a, b) => b.date.localeCompare(a.date));
     photosById = new Map();
     const albums = data.albums.map((album) => {
-      const photos = album.photos.map((p) => ({ ...p, album: album.title, edit: site.edits[p.id] || {} }));
+      const photos = album.photos.map((p) => {
+        const edit = site.edits[p.id] || {};
+        return { ...p, album: album.title, edit, category: edit.category || album.category };
+      });
       for (const p of photos) photosById.set(p.id, p);
       return { ...album, photos: photos.filter((p) => !p.edit.hidden) };
     }).filter((a) => a.photos.length);
@@ -296,7 +303,7 @@ async function main() {
     const heroPhoto = photosById.get(site.heroPhoto) || archive[0] || bike[0];
     if (heroPhoto) setUpHero(heroPhoto);
     if (!$("gang").hidden) setUpTour(archive.slice(0, TOUR_LENGTH));
-    setUpArchive(places, archive);
+    setUpArchive(archive);
     fillGrid($("bike").querySelector(".grid"), bike);
     setUpBlog();
     followHash();

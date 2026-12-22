@@ -47,7 +47,8 @@ def read_config(path):
         if not SHARE_URL.fullmatch(url):
             raise ValueError(f"Kein Google-Fotos-Freigabelink: {url}")
         area = "bike" if entry.get("area") == "bike" else "archiv"
-        albums.append((url, entry.get("title", "").strip(), area))
+        albums.append((url, entry.get("title", "").strip(),
+                       {"area": area, "category": entry.get("category", "")}))
     return albums
 
 
@@ -83,7 +84,7 @@ def save_photo(raw, folder, pid):
     }
 
 
-def sync_album(url, title, area, old):
+def sync_album(url, title, extra, old):
     aid = short_id(url)
     found_title, items = parse_album(fetch(url).decode("utf-8", "replace"))
     if not items:
@@ -108,7 +109,7 @@ def sync_album(url, title, area, old):
         raise RuntimeError("kein einziges Foto ließ sich laden")
     print(f"{len(photos)} Fotos im Album, {failed} übersprungen")
     return {"id": aid, "title": title or found_title or "Album",
-            "area": area, "photos": photos}
+            **extra, "photos": photos}
 
 
 def clean_up(albums):
@@ -130,15 +131,15 @@ def main():
     target = ROOT / "data" / "gallery.json"
     old = {a["id"]: a for a in json.loads(target.read_text("utf-8"))["albums"]}
     albums, errors = [], 0
-    for url, title, area in config:
+    for url, title, extra in config:
         previous = old.get(short_id(url))
         try:
-            albums.append(sync_album(url, title, area, previous))
+            albums.append(sync_album(url, title, extra, previous))
         except (OSError, RuntimeError) as err:
             errors += 1
             print(f"::error::Album {url}: {err}")
             if previous:
-                albums.append({**previous, "title": title or previous["title"], "area": area})
+                albums.append({**previous, "title": title or previous["title"], **extra})
     if not albums:
         # Noch kein Google-Album: die Startbilder zeigen statt einer leeren Seite.
         start = ROOT / "data" / "start.json"

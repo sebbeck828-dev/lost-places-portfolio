@@ -4,7 +4,7 @@
  "intro": "Urban Exploration & Lost Places",
  "button": "Eintreten",
  "about": "",
- "footer": "Fotos von urbeckxx",
+ "footer": "Fotos von ur.beckxx",
  "look": "sw",
  "heroPhoto": "",
  "sections": [
@@ -29,6 +29,75 @@
    "show": true
   }
  ],
+ "categories": [
+  {
+   "id": "bunker",
+   "title": "Bunker"
+  },
+  {
+   "id": "medizin",
+   "title": "Krankenhaus & Medizin"
+  },
+  {
+   "id": "industrie",
+   "title": "Industrie"
+  },
+  {
+   "id": "militaer",
+   "title": "Militär"
+  },
+  {
+   "id": "landschaft",
+   "title": "Landschaft"
+  },
+  {
+   "id": "sonstige",
+   "title": "Sonstige Lost Places"
+  }
+ ],
  "albums": [],
- "edits": {}
+ "edits": {
+  "03": {
+   "category": "medizin"
+  },
+  "04": {
+   "category": "medizin"
+  },
+  "05": {
+   "category": "medizin"
+  },
+  "06": {
+   "category": "industrie"
+  },
+  "07": {
+   "category": "industrie"
+  },
+  "08": {
+   "category": "industrie"
+  },
+  "09": {
+   "category": "militaer"
+  },
+  "10": {
+   "category": "militaer"
+  },
+  "01": {
+   "category": "sonstige"
+  },
+  "02": {
+   "category": "sonstige"
+  },
+  "11": {
+   "category": "sonstige"
+  },
+  "12": {
+   "category": "sonstige"
+  },
+  "13": {
+   "category": "sonstige"
+  },
+  "14": {
+   "category": "sonstige"
+  }
+ }
 }

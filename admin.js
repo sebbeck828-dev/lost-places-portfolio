@@ -180,6 +180,8 @@ function arrows(array, i, name) {
   });
 }
 
+const categoryOptions = (none) => [["", none], ...site.categories.map((c) => [c.id, c.title])];
+
 const allPhotos = () => albums.flatMap((a) => a.photos);
 
 function pickPhoto(onPick) {
@@ -216,6 +218,12 @@ function sitePanel() {
     visible.querySelector("input").setAttribute("aria-label", `${s.title} anzeigen`);
     return make("div", { className: "row" }, visible, title, ...arrows(site.sections, i, s.title));
   });
+  const categories = site.categories.map((c, i) => {
+    const title = make("input", { value: c.title, oninput: () => { c.title = title.value; refresh(); } });
+    title.setAttribute("aria-label", "Name der Kategorie");
+    return make("div", { className: "row" }, title, ...arrows(site.categories, i, c.title),
+      button("Entfernen", () => { site.categories.splice(i, 1); refresh(); show("seite"); }));
+  });
   return [
     make("h2", { textContent: "Texte" }),
     field("Name der Seite", site, "title"),
@@ -232,6 +240,15 @@ function sitePanel() {
       make("h2", { textContent: "Bereiche" }),
       hint("Häkchen zeigt den Bereich an, die Pfeile ändern die Reihenfolge. Leere Bereiche bleiben unsichtbar."),
       ...sections),
+    make("div", { className: "group" },
+      make("h2", { textContent: "Kategorien" }),
+      hint("Filter im Archiv. Eine Kategorie erscheint, sobald mindestens ein Foto darin ist."),
+      ...categories,
+      button("Kategorie hinzufügen", () => {
+        site.categories.push({ id: Date.now().toString(36), title: "Neue Kategorie" });
+        refresh();
+        show("seite");
+      })),
   ];
 }
 
@@ -249,7 +266,7 @@ function photoPanel() {
     ]);
   }
 
-  const edit = { brightness: 100, contrast: 100, color: 100, caption: "", hidden: false, ...site.edits[photo.id] };
+  const edit = { brightness: 100, contrast: 100, color: 100, caption: "", category: "", hidden: false, ...site.edits[photo.id] };
   const img = make("img", { className: "big", src: photo.src, alt: "" });
   const paint = () => {
     img.style.filter = `brightness(${edit.brightness}%) contrast(${edit.contrast}%) saturate(${edit.color}%)`;
@@ -267,6 +284,8 @@ function photoPanel() {
     input.oninput = () => { edit[key] = Number(input.value); store(); };
     return make("label", {}, label, input);
   };
+  const category = select("Kategorie", edit, "category", categoryOptions("Wie im Album eingestellt"));
+  category.querySelector("select").addEventListener("change", store);
   const caption = make("input", { value: edit.caption, oninput: () => { edit.caption = caption.value; store(); } });
   paint();
   return [
@@ -281,6 +300,7 @@ function photoPanel() {
     slider("Helligkeit", "brightness", 30, 200),
     slider("Kontrast", "contrast", 50, 200),
     slider("Farbe", "color", 0, 200),
+    category,
     make("label", {}, "Bildunterschrift", caption),
     check("Auf der Homepage ausblenden", edit.hidden, (on) => { edit.hidden = on; store(); }),
     hint("Ausgeblendete Fotos bleiben in deinem öffentlichen Repository abrufbar. Zum Entfernen nimm sie in Google Fotos aus dem Album."),
@@ -346,10 +366,11 @@ function albumPanel() {
       field("Freigabelink", album, "url", { type: "url", placeholder: "https://photos.app.goo.gl/…" }),
       field("Titel (leer = Name aus Google Fotos)", album, "title"),
       select("Bereich", album, "area", [["archiv", "Lost Places"], ["bike", "Bike"]]),
+      select("Kategorie für alle Fotos darin", album, "category", categoryOptions("Keine")),
       make("div", { className: "row" },
         ...arrows(site.albums, i, "Album"),
         button("Entfernen", () => { site.albums.splice(i, 1); refresh(); show("alben"); })))),
-    button("Album hinzufügen", () => { site.albums.push({ url: "", title: "", area: "archiv" }); refresh(); show("alben"); }, { className: "main" }),
+    button("Album hinzufügen", () => { site.albums.push({ url: "", title: "", area: "archiv", category: "" }); refresh(); show("alben"); }, { className: "main" }),
     hint("Neue Fotos kommen alle sechs Stunden von selbst dazu, und immer nach dem Veröffentlichen."),
     button("Jetzt abgleichen", syncNow),
   ];
