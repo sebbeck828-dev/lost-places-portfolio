@@ -1,0 +1,109 @@
+{
+ "albums": [
+  {
+   "id": "start",
+   "title": "Lost Places",
+   "area": "archiv",
+   "photos": [
+    {
+     "id": "11",
+     "src": "photos/start/11.webp",
+     "thumb": "photos/start/11-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "01",
+     "src": "photos/start/01.webp",
+     "thumb": "photos/start/01-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "09",
+     "src": "photos/start/09.webp",
+     "thumb": "photos/start/09-s.webp",
+     "w": 960,
+     "h": 1280
+    },
+    {
+     "id": "14",
+     "src": "photos/start/14.webp",
+     "thumb": "photos/start/14-s.webp",
+     "w": 960,
+     "h": 1280
+    },
+    {
+     "id": "03",
+     "src": "photos/start/03.webp",
+     "thumb": "photos/start/03-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "05",
+     "src": "photos/start/05.webp",
+     "thumb": "photos/start/05-s.webp",
+     "w": 1280,
+     "h": 1280
+    },
+    {
+     "id": "10",
+     "src": "photos/start/10.webp",
+     "thumb": "photos/start/10-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "13",
+     "src": "photos/start/13.webp",
+     "thumb": "photos/start/13-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "06",
+     "src": "photos/start/06.webp",
+     "thumb": "photos/start/06-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "07",
+     "src": "photos/start/07.webp",
+     "thumb": "photos/start/07-s.webp",
+     "w": 960,
+     "h": 1280
+    },
+    {
+     "id": "04",
+     "src": "photos/start/04.webp",
+     "thumb": "photos/start/04-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "08",
+     "src": "photos/start/08.webp",
+     "thumb": "photos/start/08-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "02",
+     "src": "photos/start/02.webp",
+     "thumb": "photos/start/02-s.webp",
+     "w": 853,
+     "h": 1280
+    },
+    {
+     "id": "12",
+     "src": "photos/start/12.webp",
+     "thumb": "photos/start/12-s.webp",
+     "w": 960,
+     "h": 1280
+    }
+   ]
+  }
+ ]
+}

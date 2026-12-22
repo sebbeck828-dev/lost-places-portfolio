@@ -1,0 +1,120 @@
+@font-face { font-family: Stencil; src: url(fonts/stencil.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: Archivo; src: url(fonts/archivo.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --night: #080909;
+  --wall: #151717;
+  --steel: #2b2e2e;
+  --dust: #9a9f9d;
+  --light: #f1f1ec;
+  --pad: clamp(20px, 5vw, 72px);
+  --edit: brightness(1); /* Fotobearbeitung, setzt app.js je Bild */
+  --sw: 1;
+}
+.look-farbe { --sw: 0; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body { background: var(--night); color: var(--light); font: 400 17px/1.55 Archivo, sans-serif; }
+img { display: block; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--light); outline-offset: 4px; }
+h1, h2, h3, .brand { font-family: Stencil, sans-serif; font-weight: 800; line-height: .95; text-wrap: balance; }
+
+.bar { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; flex-wrap: wrap; gap: 0 24px; justify-content: space-between; align-items: center;
+  padding: 10px var(--pad); background: linear-gradient(var(--night), transparent); }
+.brand { font-size: 27px; }
+.bar nav { display: flex; gap: clamp(14px, 3vw, 26px); }
+.bar nav a { padding: 10px 0; color: #c9cdca; }
+.bar nav a:hover { color: #fff; text-decoration: underline; text-underline-offset: 6px; }
+
+/* Einstieg: Das Foto liegt schwarz-weiß im Dunkeln. Der Zeiger ist die Taschenlampe
+   und holt im Lichtkegel die Farbe zurück. */
+.hero { --x: 50%; --y: 38%; position: relative; height: 100svh; min-height: 540px; overflow: hidden; }
+.scene { position: absolute; inset: 0 0 0 auto; width: 100%; }
+.scene img, .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.dark { filter: var(--edit) grayscale(1) brightness(.26); }
+.lit { --beam: radial-gradient(circle clamp(170px, 25vmax, 350px) at var(--x) var(--y), #000 25%, #0009 55%, transparent);
+  filter: var(--edit) brightness(1.2); -webkit-mask-image: var(--beam); mask-image: var(--beam); }
+.scene::after { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 45%, var(--night)); }
+.hero-text { position: absolute; left: var(--pad); right: var(--pad); bottom: clamp(36px, 9vh, 96px); pointer-events: none; }
+.hero h1 { font-size: clamp(68px, 14.5vw, 230px); font-weight: 900; line-height: .84; max-width: 6em; animation: tube 1.9s both; }
+.hero p { margin: 20px 0 28px; color: #d2d5d2; font-size: 19px; }
+.enter { pointer-events: auto; display: inline-block; padding: 14px 28px; background: var(--light); color: #0b0c0c; font-weight: 700;
+  clip-path: polygon(0 0, 100% 0, 100% 68%, calc(100% - 14px) 100%, 0 100%); transition: background .2s; }
+.enter:hover { background: #b9bdba; }
+/* Eine alte Leuchtstoffröhre springt an. */
+@keyframes tube { 0%, 12%, 20%, 34% { opacity: .06; } 14%, 18%, 38% { opacity: .85; } 42%, 58% { opacity: .22; } 62%, 100% { opacity: 1; } }
+@media (min-width: 800px) {
+  .scene { width: min(68vw, 92svh); right: var(--pad); }
+  .scene::after { background: linear-gradient(90deg, var(--night), transparent 34%, transparent 82%, var(--night)), linear-gradient(transparent 70%, var(--night)); }
+}
+
+.about { max-width: 34em; padding: 72px var(--pad) 40px; font-size: clamp(20px, 2.2vw, 27px); line-height: 1.45; box-sizing: content-box; white-space: pre-line; }
+
+/* Rundgang: Scrollen bewegt die Kamera durch einen Flur. */
+.gang { position: relative; }
+.stage { position: sticky; top: 0; height: 100svh; overflow: hidden; perspective: 760px; perspective-origin: 50% 48%; }
+.world { position: absolute; left: 50%; top: 50%; transform-style: preserve-3d; will-change: transform; }
+.frame { --half: min(44vw, 620px); position: absolute; width: min(74vw, 620px); height: min(66svh, 640px); padding: 0;
+  left: calc(min(74vw, 620px) / -2); top: calc(min(66svh, 640px) / -2); display: flex; align-items: center; justify-content: center;
+  transform: translate3d(calc(var(--side) * var(--half)), 0, var(--z)) rotateY(calc(var(--side) * -58deg)); }
+.frame img { max-width: 100%; max-height: 100%; box-shadow: 0 0 0 1px #ffffff24, 0 0 90px #ffffff1a; filter: var(--edit) grayscale(var(--sw)); transition: filter .4s; }
+.frame:hover img, .frame:focus-visible img { filter: var(--edit); }
+.strip { position: absolute; width: calc(2 * min(52vw, 740px)); left: calc(-1 * min(52vw, 740px)); height: 3px; background: #fff;
+  box-shadow: 0 0 26px 4px #ffffff66; transform: translate3d(0, -46svh, var(--z)); }
+.strip.broken { animation: broken 5s infinite; }
+@keyframes broken { 0%, 61%, 66%, 72%, 100% { background: #fff; } 63%, 69%, 70% { background: #333; box-shadow: none; } }
+.fog { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 48%, transparent 45%, var(--night) 100%); }
+
+.part { padding: 88px var(--pad) 40px; scroll-margin-top: 0; }
+.part-head { display: flex; flex-wrap: wrap; gap: 0 40px; align-items: baseline; justify-content: space-between; }
+.part h2 { font-size: clamp(54px, 8vw, 120px); margin-bottom: 32px; }
+.filter { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-bottom: 28px; }
+.filter button { padding: 10px 0; color: var(--dust); border-bottom: 2px solid transparent; }
+.filter button:hover { color: var(--light); }
+.filter [aria-pressed=true] { color: var(--light); border-color: var(--light); }
+
+.grid { display: flex; flex-wrap: wrap; gap: 10px; }
+.grid::after { content: ""; flex: 1e4; }
+.tile { --row: clamp(210px, 27vw, 400px); padding: 0; flex: var(--r) 1 calc(var(--r) * var(--row)); aspect-ratio: var(--r); overflow: hidden; background: var(--wall); }
+.tile img { width: 100%; height: 100%; object-fit: cover; filter: var(--edit) grayscale(var(--sw)) brightness(.85); transition: filter .4s, transform .6s; }
+.tile:hover img, .tile:focus-visible img { filter: var(--edit); transform: scale(1.03); }
+.off img { filter: var(--edit) grayscale(1) brightness(.08); }
+.on img { animation: lamp .9s; }
+@keyframes lamp { 0%, 30% { filter: grayscale(1) brightness(.08); } 15%, 45% { filter: grayscale(1) brightness(.7); } 55% { filter: grayscale(1) brightness(.2); } }
+@media (max-width: 600px) { .tile { --row: 215px; } }
+
+.posts { border-top: 1px solid var(--steel); }
+.post-link { display: grid; grid-template-columns: clamp(96px, 20vw, 260px) 1fr; gap: clamp(16px, 4vw, 48px); align-items: center; padding: 20px 0; border-bottom: 1px solid var(--steel); }
+.post-link img { width: 100%; aspect-ratio: 4/3; object-fit: cover; background: var(--wall); filter: var(--edit) grayscale(var(--sw)); transition: filter .4s; }
+.post-link:hover img { filter: var(--edit); }
+.post-link h3 { font-size: clamp(30px, 4.5vw, 60px); }
+.post-link:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+time { color: var(--dust); }
+
+footer { display: flex; flex-wrap: wrap; gap: 8px 32px; justify-content: space-between; margin-top: 60px; padding: 28px var(--pad); border-top: 1px solid var(--steel); color: var(--dust); }
+footer a:hover { color: var(--light); }
+
+dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #050606; color: var(--light); }
+.post { padding: 72px var(--pad); }
+.post article { max-width: 42em; margin: auto; }
+.post h1 { font-size: clamp(50px, 9vw, 110px); margin: 8px 0 36px; }
+.post h2 { font-size: 40px; margin: 48px 0 14px; }
+.post p { margin: 0 0 1.2em; font-size: 18px; white-space: pre-line; }
+.post article img { max-width: 100%; max-height: 88vh; height: auto; margin: 32px auto; filter: var(--edit); }
+.post-close { position: fixed; top: 12px; right: var(--pad); min-height: 44px; padding: 0 16px; background: var(--light); color: #0b0c0c; font-weight: 700; }
+.box { overflow: hidden; touch-action: pan-y pinch-zoom; }
+.box[open] { display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.box > img { width: 100%; height: 100%; object-fit: contain; filter: var(--edit); }
+.box-bar { display: flex; align-items: center; gap: 6px; padding: 8px var(--pad); font-variant-numeric: tabular-nums; }
+#box-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.box-bar button { min-width: 44px; min-height: 44px; }
+.box-bar button:hover { text-decoration: underline; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

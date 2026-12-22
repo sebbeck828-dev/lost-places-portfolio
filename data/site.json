@@ -1,0 +1,34 @@
+{
+ "title": "Lost&Found",
+ "headline": "Vergessene Orte.",
+ "intro": "Urban Exploration & Lost Places",
+ "button": "Eintreten",
+ "about": "",
+ "footer": "Fotos von urbeckxx",
+ "look": "sw",
+ "heroPhoto": "",
+ "sections": [
+  {
+   "id": "gang",
+   "title": "Rundgang",
+   "show": true
+  },
+  {
+   "id": "blog",
+   "title": "Blog",
+   "show": true
+  },
+  {
+   "id": "archiv",
+   "title": "Archiv",
+   "show": true
+  },
+  {
+   "id": "bike",
+   "title": "Bike",
+   "show": true
+  }
+ ],
+ "albums": [],
+ "edits": {}
+}

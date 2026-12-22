@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; base-uri 'none'; form-action 'none'">
+<title>Admin: Lost&amp;Found</title>
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<form class="login" id="login" hidden>
+  <h1>Admin</h1>
+  <p>Melde dich mit deinem GitHub-Zugangsschlüssel an. Ohne ihn kann niemand etwas ändern.</p>
+  <label>Zugangsschlüssel <input id="token" type="password" autocomplete="current-password" required placeholder="github_pat_…"></label>
+  <label class="check"><input id="remember" type="checkbox"> Auf diesem Gerät angemeldet bleiben</label>
+  <button class="main">Anmelden</button>
+  <p id="login-error" role="alert"></p>
+  <details>
+    <summary>Schlüssel erstellen</summary>
+    <ol>
+      <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Neuen Schlüssel auf GitHub anlegen</a></li>
+      <li>Bei „Repository access“ nur <b id="repo-name"></b> auswählen.</li>
+      <li>Bei „Permissions“ für Contents und Actions jeweils „Read and write“ einstellen.</li>
+      <li>Schlüssel erzeugen, hier einfügen und im Passwortmanager speichern.</li>
+    </ol>
+  </details>
+</form>
+
+<div class="app" id="app" hidden>
+  <header>
+    <nav id="tabs" aria-label="Bereiche">
+      <button data-tab="seite">Seite</button><button data-tab="fotos">Fotos</button><button data-tab="blog">Blog</button><button data-tab="alben">Alben</button>
+    </nav>
+    <span id="status" role="status"></span>
+    <button id="show-preview">Vorschau</button>
+    <button id="logout">Abmelden</button>
+    <button class="main" id="save" disabled>Veröffentlichen</button>
+  </header>
+  <div id="panel"></div>
+  <iframe id="preview" title="Vorschau der Homepage"></iframe>
+</div>
+
+<dialog id="picker"><header><h2>Foto auswählen</h2><button id="picker-close">Abbrechen</button></header><div class="thumbs" id="picker-grid"></div></dialog>
+<script src="admin.js"></script>
+</body>
+</html>

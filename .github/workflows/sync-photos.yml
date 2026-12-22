@@ -1,0 +1,42 @@
+name: Google Fotos abgleichen
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 */6 * * *"
+  push:
+    branches: [main]
+    paths: [data/site.json]
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: sync-photos
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install "pillow>=11,<14"
+      - id: sync
+        run: python scripts/sync_photos.py
+      # Auch nach Teilfehlern speichern, was geklappt hat.
+      - name: Änderungen speichern
+        if: ${{ !cancelled() }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add data/gallery.json photos
+          if git diff --cached --quiet; then echo "Nichts Neues."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Fotos aus Google Fotos abgeglichen"
+          git pull --rebase
+          git push
+          # Pushes mit diesem Token lösen den Pages-Build nicht immer selbst aus.
+          gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds" || true
