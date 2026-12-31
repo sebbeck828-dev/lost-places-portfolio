@@ -228,6 +228,10 @@ function sitePanel() {
       select("Fotos", site, "look", [["sw", "Schwarz-weiß, Farbe beim Darüberfahren"], ["farbe", "Immer in Farbe"]]),
       photoChoice("Titelbild", site, "heroPhoto")),
     make("div", { className: "group" },
+      make("h2", { textContent: "Rundgang" }),
+      albumSelect("Fotos für den Flur beim Scrollen", site, "tourAlbum", "Alle Lost Places"),
+      hint("Gezeigt werden die ersten 12 Fotos. Hat das Album weniger als 3, kommen sie aus allen Lost Places.")),
+    make("div", { className: "group" },
       make("h2", { textContent: "Bereiche" }),
       hint("Häkchen zeigt den Bereich an, die Pfeile ändern die Reihenfolge. Leere Bereiche bleiben unsichtbar."),
       ...sections),
@@ -464,8 +468,16 @@ async function syncAlbum(id) {
   }
 }
 
+function albumSelect(label, object, key, none) {
+  const id = object[key];
+  return select(label, object, key, [
+    ["", none],
+    ...(id && !albums.some((a) => a.id === id) ? [[id, "Gelöschtes Album"]] : []),
+    ...albums.map((a) => [a.id, `${a.title || "Ohne Titel"} (${a.photos.length})`]),
+  ]);
+}
+
 function postAlbum(post) {
-  const known = albums.some((a) => a.id === post.album);
   const link = make("input", { type: "url", placeholder: "https://photos.app.goo.gl/…" });
   const add = () => {
     const url = link.value.trim();
@@ -477,11 +489,7 @@ function postAlbum(post) {
     });
   };
   return [
-    select("Diese Fotos unter dem Beitrag zeigen", post, "album", [
-      ["", "Kein Album"],
-      ...(post.album && !known ? [[post.album, "Gelöschtes Album"]] : []),
-      ...albums.map((a) => [a.id, `${a.title || "Ohne Titel"} (${a.photos.length})`]),
-    ]),
+    albumSelect("Diese Fotos unter dem Beitrag zeigen", post, "album", "Kein Album"),
     make("label", {}, "Oder neuer Link aus Google Fotos", link),
     button("Album holen", add),
     hint("Ein neues Album erscheint auch im Archiv. Titel, Bereich und Kategorie änderst du unter „Alben“."),

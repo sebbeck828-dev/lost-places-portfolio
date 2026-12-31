@@ -314,12 +314,15 @@ async function main() {
     $("about").textContent = site.about;
     $("about").hidden = !site.about.trim();
 
-    const content = { gang: !calm && archive.length > 2, blog: posts.length, archiv: archive.length, bike: bike.length };
+    // Ohne eigenes Album, oder wenn es zu klein ist, zeigt der Rundgang das Archiv.
+    const chosen = albumsById.get(site.tourAlbum)?.photos ?? [];
+    const tour = (chosen.length > 2 ? chosen : archive).slice(0, TOUR_LENGTH);
+    const content = { gang: !calm && tour.length > 2, blog: posts.length, archiv: archive.length, bike: bike.length };
     setUpSections(content);
     setUpDialogs();
     const heroPhoto = photosById.get(site.heroPhoto) || archive[0] || bike[0];
     if (heroPhoto) setUpHero(heroPhoto);
-    if (!$("gang").hidden) setUpTour(archive.slice(0, TOUR_LENGTH));
+    if (!$("gang").hidden) setUpTour(tour);
     setUpArchive(archive);
     fillGrid($("bike").querySelector(".grid"), bike);
     setUpBlog();
