@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"""Holt freigegebene Google-Fotos-Alben aus data/site.json auf die Homepage.
+"""Holt freigegebene Google-Fotos-Alben auf die Homepage.
+
+Die Freigabelinks stehen im GitHub-Secret GOOGLE_ALBUMS, einer pro Zeile. Sie dürfen
+weder ins Repository noch ins Protokoll. Titel, Bereich und Kategorie stehen in
+data/site.json, zugeordnet über die Album-ID (gekürzter Hash des Links).
 
 Liest die öffentliche Freigabeseite jedes Albums, speichert web-taugliche Kopien
 ohne Metadaten (also auch ohne GPS) in photos/ und schreibt data/gallery.json.
@@ -9,9 +13,11 @@ import hashlib
 import html
 import io
 import json
+import os
 import re
 import shutil
 import sys
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -40,16 +46,33 @@ def short_id(text):
     return hashlib.sha256(text.encode()).hexdigest()[:12]
 
 
-def read_config(path):
-    albums = []
-    for entry in json.loads(path.read_text("utf-8"))["albums"]:
-        url = entry["url"].strip()
+def read_config(links, settings):
+    """Verbindet die geheimen Links mit den Einstellungen aus dem Editor.
+
+    Gibt [(URL, Album-ID, Titel, Extras), ...] zurück: erst in der Reihenfolge
+    des Editors, neue Alben am Ende.
+    """
+    urls = {}
+    for number, url in enumerate(links.split(), 1):
+        # Den Link selbst nie ausgeben: Das Protokoll ist öffentlich.
         if not SHARE_URL.fullmatch(url):
-            raise ValueError(f"Kein Google-Fotos-Freigabelink: {url}")
+            raise ValueError(f"Eintrag {number} in GOOGLE_ALBUMS ist kein Google-Fotos-Freigabelink")
+        urls.setdefault(short_id(url), url)
+    known = {entry["id"]: entry for entry in settings if entry.get("id") in urls}
+    albums = []
+    for aid in [*known, *(aid for aid in urls if aid not in known)]:
+        entry = known.get(aid, {})
         area = "bike" if entry.get("area") == "bike" else "archiv"
-        albums.append((url, entry.get("title", "").strip(),
+        albums.append((urls[aid], aid, entry.get("title", "").strip(),
                        {"area": area, "category": entry.get("category", "")}))
     return albums
+
+
+def describe(err):
+    """Fehlertext fürs öffentliche Protokoll, garantiert ohne URL."""
+    if isinstance(err, urllib.error.HTTPError):
+        return f"HTTP {err.code}"
+    return str(err) if type(err) is RuntimeError else type(err).__name__
 
 
 def parse_album(page):
@@ -84,8 +107,7 @@ def save_photo(raw, folder, pid):
     }
 
 
-def sync_album(url, title, extra, old):
-    aid = short_id(url)
+def sync_album(url, aid, title, extra, old):
     found_title, items = parse_album(fetch(url).decode("utf-8", "replace"))
     if not items:
         raise RuntimeError("keine Fotos gefunden (Link-Freigabe aktiv?)")
@@ -104,7 +126,7 @@ def sync_album(url, title, extra, old):
             photos.append(save_photo(raw, ROOT / "photos" / aid, pid))
         except (OSError, ValueError) as err:
             failed += 1
-            print(f"::warning::Foto {pid} übersprungen: {err}")
+            print(f"::warning::Foto {pid} übersprungen: {describe(err)}")
     if not photos:
         raise RuntimeError("kein einziges Foto ließ sich laden")
     print(f"{len(photos)} Fotos im Album, {failed} übersprungen")
@@ -127,17 +149,22 @@ def clean_up(albums):
 
 
 def main():
-    config = read_config(ROOT / "data" / "site.json")
+    settings = json.loads((ROOT / "data" / "site.json").read_text("utf-8"))["albums"]
+    try:
+        config = read_config(os.environ.get("GOOGLE_ALBUMS", ""), settings)
+    except ValueError as err:
+        print(f"::error::{err}")
+        return 1
     target = ROOT / "data" / "gallery.json"
     old = {a["id"]: a for a in json.loads(target.read_text("utf-8"))["albums"]}
     albums, errors = [], 0
-    for url, title, extra in config:
-        previous = old.get(short_id(url))
+    for url, aid, title, extra in config:
+        previous = old.get(aid)
         try:
-            albums.append(sync_album(url, title, extra, previous))
+            albums.append(sync_album(url, aid, title, extra, previous))
         except (OSError, RuntimeError) as err:
             errors += 1
-            print(f"::error::Album {url}: {err}")
+            print(f"::error::Album {aid}: {describe(err)}")
             if previous:
                 albums.append({**previous, "title": title or previous["title"], **extra})
     if not albums:

@@ -24,6 +24,8 @@ jobs:
           python-version: "3.12"
       - run: pip install "pillow>=11,<14"
       - id: sync
+        env:
+          GOOGLE_ALBUMS: ${{ secrets.GOOGLE_ALBUMS }}
         run: python scripts/sync_photos.py
       # Auch nach Teilfehlern speichern, was geklappt hat.
       - name: Änderungen speichern

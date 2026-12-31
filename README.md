@@ -11,10 +11,22 @@ Rechte **Contents** und **Actions** auf „Read and write“.
 Die Admin-Seite kann jeder aufrufen, aber nur mit dem Schlüssel etwas ändern: GitHub prüft ihn bei jedem Speichern.
 Behandle ihn wie ein Passwort. Geht er verloren, lösche ihn in den GitHub-Einstellungen.
 
+## Google-Fotos-Alben eintragen
+
+Google Fotos ist nur die Quelle: Der Abgleich liest die Alben und legt verkleinerte Kopien hier ab.
+Die Freigabelinks gehören nicht ins Repository, sondern in ein Secret:
+
+1. **Settings → Secrets and variables → Actions → New repository secret**
+2. Name `GOOGLE_ALBUMS`, als Inhalt die Freigabelinks, einer pro Zeile
+3. Im Editor unter „Alben“ den Abgleich starten
+
+GitHub zeigt den Inhalt später nicht mehr an. Beim Ändern deshalb immer alle Links neu einfügen.
+Fehlt ein Link, verschwinden die Fotos dieses Albums von der Homepage.
+
 ## Gut zu wissen
 
 - Der Abgleich läuft alle sechs Stunden und nach jedem Speichern der Seiteneinstellungen.
-- Alles in den Alben wird öffentlich, auch der Link selbst. Entfernte Fotos bleiben im Git-Verlauf.
+- Alle Fotos in den Alben werden öffentlich, der Link bleibt geheim. Entfernte Fotos bleiben im Git-Verlauf.
 - Standortdaten werden aus den Kopien entfernt.
 - Höchstens etwa 300 Fotos pro Album, sonst aufteilen.
 - Google bietet dafür keine offizielle Schnittstelle an. Ändert Google die Freigabeseite,

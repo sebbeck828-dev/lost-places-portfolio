@@ -3,7 +3,6 @@
 const REPO = "sebbeck828-dev/lost-places-portfolio";
 const API = `https://api.github.com/repos/${REPO}`;
 const KEY = "lostfound-token";
-const SHARE_URL = /^https:\/\/photos\.(app\.goo\.gl|google\.com\/share)\/\S+$/;
 
 const $ = (id) => document.getElementById(id);
 let token = "";
@@ -67,6 +66,13 @@ async function start() {
   ({ posts } = await loadFile("posts"));
   const gallery = await api("/contents/data/gallery.json", { headers: { Accept: "application/vnd.github.raw+json" } });
   ({ albums } = await gallery.json());
+  // Einstellungen an die abgeglichenen Alben anpassen. "start" sind die Startbilder.
+  const synced = albums.filter((a) => a.id !== "start");
+  site.albums = site.albums.filter((s) => synced.some((a) => a.id === s.id));
+  for (const { id } of synced) {
+    if (!site.albums.some((s) => s.id === id)) site.albums.push({ id, title: "", area: "archiv", category: "" });
+  }
+  files.site.saved = serialize(site);
   $("login").hidden = true;
   $("app").hidden = false;
   show("seite");
@@ -74,7 +80,6 @@ async function start() {
 }
 
 function invalid() {
-  if (site.albums.some((a) => !SHARE_URL.test(a.url))) return "Ein Albumlink fehlt oder ist kein Google-Fotos-Freigabelink.";
   if (posts.some((p) => !/^\d{4}-\d\d-\d\d$/.test(p.date))) return "Einem Beitrag fehlt das Datum.";
   return "";
 }
@@ -361,18 +366,18 @@ function blogPanel() {
 
 function albumPanel() {
   return [
-    hint("Lege in Google Fotos ein Album für die Homepage an, tippe auf Teilen, dann „Link erstellen“, und füge den Link hier ein. Alles in dem Album wird öffentlich."),
+    hint("Lege in Google Fotos ein Album für die Homepage an und tippe auf Teilen, dann „Link erstellen“. Alle Fotos darin werden öffentlich."),
+    hint("Der Link selbst bleibt geheim: Trage ihn auf GitHub im Secret GOOGLE_ALBUMS ein, einen Link pro Zeile. GitHub zeigt den alten Inhalt nicht mehr an, füge deshalb immer alle Links ein."),
+    make("a", { href: `https://github.com/${REPO}/settings/secrets/actions`, target: "_blank", rel: "noopener", textContent: "Secrets auf GitHub öffnen" }),
+    hint("Starte danach den Abgleich und lade den Editor nach ein paar Minuten neu. Dann erscheint das Album hier."),
+    button("Jetzt abgleichen", syncNow, { className: "main" }),
     ...site.albums.map((album, i) => make("div", { className: "group" },
-      field("Freigabelink", album, "url", { type: "url", placeholder: "https://photos.app.goo.gl/…" }),
+      make("h2", { textContent: albums.find((a) => a.id === album.id).title }),
       field("Titel (leer = Name aus Google Fotos)", album, "title"),
       select("Bereich", album, "area", [["archiv", "Lost Places"], ["bike", "Bike"]]),
       select("Kategorie für alle Fotos darin", album, "category", categoryOptions("Keine")),
-      make("div", { className: "row" },
-        ...arrows(site.albums, i, "Album"),
-        button("Entfernen", () => { site.albums.splice(i, 1); refresh(); show("alben"); })))),
-    button("Album hinzufügen", () => { site.albums.push({ url: "", title: "", area: "archiv", category: "" }); refresh(); show("alben"); }, { className: "main" }),
+      make("div", { className: "row" }, ...arrows(site.albums, i, "Album")))),
     hint("Neue Fotos kommen alle sechs Stunden von selbst dazu, und immer nach dem Veröffentlichen."),
-    button("Jetzt abgleichen", syncNow),
   ];
 }
 
