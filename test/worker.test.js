@@ -96,6 +96,8 @@ test("Beiträge, Entwürfe, ausgeblendete Fotos und Vorlesen", async () => {
   assert.equal((await w.call("POST", "/api/posts/abc/audio")).status, 400);
   await w.call("PUT", "/api/voice-key", { key: "sk_test" });
   assert.deepEqual(await (await w.call("GET", "/api/voices")).json(), [{ id: "V1", name: "Erzähler" }]);
+  const sample = await w.call("GET", "/api/voices/V1/sample");
+  assert.deepEqual([sample.headers.get("content-type"), await sample.text()], ["audio/mpeg", "PROBE"]);
   const { src } = await (await w.call("POST", "/api/posts/abc/audio")).json();
   assert.deepEqual(w.world.spoken, ["Der Bunker\n\nHallo Welt.\n\nEnde"]);
 

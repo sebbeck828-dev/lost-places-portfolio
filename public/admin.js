@@ -392,6 +392,16 @@ function voicePanel() {
     ? select("Erzählstimme", site, "voice", [["", "Bitte wählen"], ...voices.map((v) => [v.id, v.name]),
       ...(site.voice && !voices.some((v) => v.id === site.voice) ? [[site.voice, `Aktuelle Stimme (${site.voice})`]] : [])])
     : field("Voice ID der Erzählstimme", site, "voice");
+  const player = make("audio", { controls: true, preload: "none" });
+  const showSample = () => {
+    player.hidden = !hasVoiceKey || !/^\w+$/.test(site.voice);
+    if (!player.hidden) player.src = `api/voices/${site.voice}/sample`;
+  };
+  choice.addEventListener("change", () => {
+    showSample();
+    if (!player.hidden) player.play().catch(() => { $("status").textContent = "Zu dieser Stimme gibt es keine Hörprobe."; });
+  });
+  showSample();
   return [
     hint("ElevenLabs liest deine Geschichten vor. Lege dort einen API-Schlüssel an, der nur „Text to Speech“ und „Voices“ (lesen) darf, am besten mit Guthabenlimit."),
     make("label", {}, "API-Schlüssel", key),
@@ -404,11 +414,12 @@ function voicePanel() {
       })] : [])),
     make("div", { className: "group" },
       choice,
+      player,
       ...(hasVoiceKey && !voices ? [button("Meine Stimmen laden", () => run("Stimmen werden geladen …", async () => {
         voices = await api("GET", "voices");
         return `${voices.length} Stimmen gefunden.`;
       }))] : []),
-      hint("Die Stimme gilt für neue Aufnahmen. Danach oben auf „Veröffentlichen“ tippen.")),
+      hint("Die Stimme gilt für neue Aufnahmen. Hörproben kosten kein Guthaben. Danach oben auf „Veröffentlichen“ tippen.")),
   ];
 }
 

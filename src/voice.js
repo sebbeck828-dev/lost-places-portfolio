@@ -40,6 +40,14 @@ export async function listVoices(key) {
   return voices.map((v) => ({ id: v.voice_id, name: v.name }));
 }
 
+/** Hörprobe, die ElevenLabs zu jeder Stimme mitliefert. Kostet kein Guthaben. */
+export async function voiceSample(id, key) {
+  const { preview_url: url } = await (await call(`/voices/${id}`, key)).json();
+  const res = url && await fetch(url);
+  if (!res?.ok) throw new Error("ElevenLabs: Zu dieser Stimme gibt es keine Hörprobe.");
+  return res.arrayBuffer();
+}
+
 export async function speak(post, voice, key) {
   const parts = [];
   for (const text of splitText(spokenText(post))) {

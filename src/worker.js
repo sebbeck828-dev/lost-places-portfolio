@@ -1,7 +1,7 @@
 import { SHARE_URL, syncAlbum } from "./google.js";
 import { cleanJpeg } from "./jpeg.js";
 import { serveStatic } from "./static.js";
-import { listVoices, speak, voiceInput } from "./voice.js";
+import { listVoices, speak, voiceInput, voiceSample } from "./voice.js";
 
 const SESSION_DAYS = 30;
 const MAX_FAILS = 10;
@@ -252,6 +252,11 @@ async function saveVoiceKey(request, env) {
 
 const voices = async (request, env) => json(await listVoices(await voiceKey(env)));
 
+const sample = async (request, env, id) => serveBytes(request, await voiceSample(id, await voiceKey(env)), {
+  "Content-Type": "audio/mpeg",
+  "Cache-Control": "private, max-age=3600",
+});
+
 async function removeAudio(env, postId) {
   const old = await env.DB.prepare("DELETE FROM audio WHERE post_id = ? RETURNING src").bind(postId).first();
   if (old) await env.MEDIA.delete(old.src);
@@ -284,12 +289,14 @@ const MEDIA_TYPES = { jpg: "image/jpeg", webp: "image/webp", mp3: "audio/mpeg" }
 async function media(request, env, key) {
   const data = await env.MEDIA.get(key, "arrayBuffer");
   if (!data) return new Response("Nicht gefunden", { status: 404 });
-  const headers = {
+  return serveBytes(request, data, {
     "Content-Type": MEDIA_TYPES[key.split(".").pop()],
     "Cache-Control": "public, max-age=31536000, immutable",
-    "X-Content-Type-Options": "nosniff",
-    "Accept-Ranges": "bytes",
-  };
+  });
+}
+
+function serveBytes(request, data, extra) {
+  const headers = { ...extra, "X-Content-Type-Options": "nosniff", "Accept-Ranges": "bytes" };
   // iPhones spielen Ton nur ab, wenn der Server Teilabrufe beherrscht.
   const range = request.headers.get("Range")?.match(/^bytes=(\d*)-(\d*)$/);
   if (range && (range[1] || range[2])) {
@@ -317,6 +324,7 @@ const ROUTES = [
   ["DELETE", /^\/api\/photos\/(\w+)$/, deletePhoto],
   ["PUT", /^\/api\/voice-key$/, saveVoiceKey],
   ["GET", /^\/api\/voices$/, voices],
+  ["GET", /^\/api\/voices\/(\w+)\/sample$/, sample],
   ["POST", /^\/api\/posts\/([\w-]+)\/audio$/, narrate],
   ["DELETE", /^\/api\/posts\/([\w-]+)\/audio$/, deleteAudio],
 ];

@@ -31,9 +31,11 @@ export async function startWorker() {
     if (url.hostname === "api.elevenlabs.io") {
       if (world.voiceFails) return Response.json({ detail: { message: "Guthaben leer" } }, { status: 401 });
       if (url.pathname.endsWith("/voices")) return Response.json({ voices: [{ voice_id: "V1", name: "Erzähler" }] });
+      if (url.pathname.endsWith("/voices/V1")) return Response.json({ preview_url: "https://proben.example/v1.mp3" });
       world.spoken.push((await request.json()).text);
       return new Response("ABCDEFGHIJ");
     }
+    if (url.hostname === "proben.example") return new Response("PROBE");
     throw new Error(`Unerwarteter Abruf: ${url.hostname}`);
   };
   const server = createTestHarness({ root, workers: [{ configPath: "wrangler.jsonc", secrets: { ADMIN_PASSWORD: PASSWORD } }] });
