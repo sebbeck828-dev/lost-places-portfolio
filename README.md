@@ -23,6 +23,16 @@ Die Freigabelinks gehören nicht ins Repository, sondern in ein Secret:
 GitHub zeigt den Inhalt später nicht mehr an. Beim Ändern deshalb immer alle Links neu einfügen.
 Fehlt ein Link, verschwinden die Fotos dieses Albums von der Homepage.
 
+## Beiträge vorlesen lassen
+
+ElevenLabs liest veröffentlichte Beiträge vor, bei denen im Editor „Vorlesen lassen“ angehakt ist.
+
+1. Bei ElevenLabs einen API-Schlüssel nur für „Text to Speech“ anlegen, am besten mit Guthabenlimit
+2. Den Schlüssel hier als Secret `ELEVENLABS_API_KEY` speichern (wie oben)
+3. Die Voice ID der Stimme im Editor unter „Seite“ eintragen
+
+Neu erzeugt wird nur, wenn sich Text, Titel oder Stimme ändern. Das kostet jedes Mal Guthaben.
+
 ## Gut zu wissen
 
 - Der Abgleich läuft alle sechs Stunden und nach jedem Speichern der Seiteneinstellungen.

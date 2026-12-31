@@ -4,6 +4,7 @@ const preview = new URLSearchParams(location.search).has("preview");
 const GAP = 620; // Abstand zweier Bilder im Flur, in px Tiefe
 const TOUR_LENGTH = 12;
 
+let audio;
 let site, posts, photosById;
 let list = []; // Fotos, durch die die Großansicht blättert
 let index = 0;
@@ -193,10 +194,17 @@ function renderText(text) {
   });
 }
 
+function player(post) {
+  if (!post.narrate || !audio[post.id]) return [];
+  const el = make("audio", { controls: true, preload: "none", src: audio[post.id] });
+  el.setAttribute("aria-label", `${post.title} anhören`);
+  return [make("figure", { className: "listen" }, el, make("figcaption", { textContent: "Vorgelesen von einer KI-Stimme" }))];
+}
+
 function followHash() {
   const post = posts.find((p) => location.hash === `#blog/${p.id}`);
   if (!post) return $("post").close();
-  $("post-body").replaceChildren(dateLine(post), make("h1", { textContent: post.title || "Ohne Titel" }), ...renderText(post.text));
+  $("post-body").replaceChildren(dateLine(post), make("h1", { textContent: post.title || "Ohne Titel" }), ...player(post), ...renderText(post.text));
   if (!$("post").open) $("post").showModal();
   $("post").scrollTop = 0;
 }
@@ -221,6 +229,7 @@ function openBox(photos, i) {
 }
 
 function setUpDialogs() {
+  $("post").addEventListener("close", () => $("post-body").querySelector("audio")?.pause());
   const box = $("box");
   $("prev").onclick = () => render(-1);
   $("next").onclick = () => render(1);
@@ -265,18 +274,19 @@ function setUpSections(content) {
 async function load() {
   // Der Editor legt seinen ungespeicherten Stand für die Vorschau hier ab.
   if (preview) return JSON.parse(sessionStorage.getItem("preview"));
-  const [siteData, postData, gallery] = await Promise.all(["site", "posts", "gallery"].map(async (name) => {
+  const [siteData, postData, gallery, audioData] = await Promise.all(["site", "posts", "gallery", "audio"].map(async (name) => {
     const res = await fetch(`data/${name}.json`, { cache: "no-cache" });
     if (!res.ok) throw new Error(`${name}.json: HTTP ${res.status}`);
     return res.json();
   }));
-  return { site: siteData, posts: postData.posts, albums: gallery.albums };
+  return { site: siteData, posts: postData.posts, albums: gallery.albums, audio: audioData };
 }
 
 async function main() {
   try {
     const data = await load();
     site = data.site;
+    audio = data.audio;
     posts = data.posts.filter((p) => p.published || preview).sort((a, b) => b.date.localeCompare(a.date));
     photosById = new Map();
     const albums = data.albums.map((album) => {

@@ -7,7 +7,7 @@ const KEY = "lostfound-token";
 const $ = (id) => document.getElementById(id);
 let token = "";
 let files = {}; // name -> { sha, saved }: letzter bekannter Stand auf GitHub
-let site, posts, albums;
+let site, posts, albums, audio;
 let tab = "seite";
 let openPost = null;
 let openPhoto = null;
@@ -66,6 +66,7 @@ async function start() {
   ({ posts } = await loadFile("posts"));
   const gallery = await api("/contents/data/gallery.json", { headers: { Accept: "application/vnd.github.raw+json" } });
   ({ albums } = await gallery.json());
+  audio = await (await api("/contents/data/audio.json", { headers: { Accept: "application/vnd.github.raw+json" } })).json();
   // Einstellungen an die abgeglichenen Alben anpassen. "start" sind die Startbilder.
   const synced = albums.filter((a) => a.id !== "start");
   site.albums = site.albums.filter((s) => synced.some((a) => a.id === s.id));
@@ -122,7 +123,7 @@ function refresh() {
   $("status").textContent = dirty ? "Ungespeicherte Änderungen" : "";
   clearTimeout(previewTimer);
   previewTimer = setTimeout(() => {
-    sessionStorage.setItem("preview", JSON.stringify({ site, posts, albums }));
+    sessionStorage.setItem("preview", JSON.stringify({ site, posts, albums, audio }));
     // Die Nummer erzwingt ein Neuladen, auch wenn sich nur der Teil hinter # ändert.
     previewRun += 1;
     const post = tab === "blog" && openPost ? `#blog/${openPost.id}` : "";
@@ -242,6 +243,10 @@ function sitePanel() {
       select("Fotos", site, "look", [["sw", "Schwarz-weiß, Farbe beim Darüberfahren"], ["farbe", "Immer in Farbe"]]),
       photoChoice("Titelbild", site, "heroPhoto")),
     make("div", { className: "group" },
+      make("h2", { textContent: "Erzählstimme" }),
+      field("Voice ID von ElevenLabs", site, "voice"),
+      hint("Gilt für alle Beiträge mit „Vorlesen lassen“. Eine andere Stimme vertont sie alle neu und kostet Guthaben.")),
+    make("div", { className: "group" },
       make("h2", { textContent: "Bereiche" }),
       hint("Häkchen zeigt den Bereich an, die Pfeile ändern die Reihenfolge. Leere Bereiche bleiben unsichtbar."),
       ...sections),
@@ -360,6 +365,8 @@ function blogPanel() {
       button("Foto einfügen", () => pickPhoto((id) => insert(`\n\n[foto:${id}]\n\n`)))),
     text,
     check("Auf der Homepage zeigen", post.published, (on) => { post.published = on; }),
+    check("Vorlesen lassen", Boolean(post.narrate), (on) => { post.narrate = on; }),
+    hint("ElevenLabs liest den Beitrag nach dem Veröffentlichen vor, das dauert ein paar Minuten. Jede spätere Textänderung vertont ihn komplett neu und kostet wieder Guthaben."),
     hint("Entwürfe erscheinen nicht auf der Homepage, sind nach dem Speichern aber im öffentlichen Repository lesbar."),
   ];
 }
