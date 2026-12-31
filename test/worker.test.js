@@ -21,6 +21,20 @@ test("Startinhalt ist da", async () => {
   const { albums, site } = await content();
   assert.equal(site.title, "ur.beckxx");
   assert.equal(albums[0].photos.length, 14);
+  const image = await fetch(`${w.origin}/${albums[0].photos[0].src}`);
+  assert.deepEqual([image.status, image.headers.get("content-type")], [200, "image/webp"]);
+});
+
+test("feste Dateien", async () => {
+  for (const [path, type] of [["/", "text/html"], ["/admin", "text/html"], ["/app.js", "text/javascript"], ["/fonts/archivo.woff2", "font/woff2"]]) {
+    const res = await fetch(w.origin + path);
+    assert.equal(res.status, 200, path);
+    assert.ok(res.headers.get("content-type").startsWith(type));
+    const again = await w.worker.fetch(path, { headers: { "If-None-Match": res.headers.get("etag") } });
+    assert.equal(again.status, 304);
+  }
+  assert.equal((await fetch(`${w.origin}/constructor`)).status, 404);
+  assert.equal((await fetch(`${w.origin}/wrangler.jsonc`)).status, 404);
 });
 
 test("Google-Album: Abgleich, Entfernen, Fehler, Link bleibt geheim", async () => {

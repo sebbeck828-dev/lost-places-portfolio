@@ -1,11 +1,12 @@
 {
-  "name": "urbeckxx",
+  "name": "lostplaces",
   "main": "src/worker.js",
+  "workers_dev": true,
+  "preview_urls": false,
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/media/*"] },
-  // Die IDs trägt wrangler beim ersten Veröffentlichen ein.
-  "d1_databases": [{ "binding": "DB", "database_name": "urbeckxx", "migrations_dir": "migrations" }],
-  "kv_namespaces": [{ "binding": "MEDIA" }],
+  "build": { "command": "node scripts/pack.js", "watch_dir": "public" },
+  "d1_databases": [{ "binding": "DB", "database_name": "lostplaces", "database_id": "b625fb28-2d09-44a9-b164-6e7377b192de", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "MEDIA", "id": "2f1d6dd8a31e49608b38faee716d687d" }],
   "triggers": { "crons": ["17 * * * *"] },
   "observability": { "enabled": true }
 }

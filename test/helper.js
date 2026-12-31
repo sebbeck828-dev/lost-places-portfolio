@@ -1,4 +1,5 @@
 // Startet den Worker lokal, mit nachgestelltem Google Fotos und ElevenLabs.
+import { readdir, readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { createTestHarness } from "wrangler";
 
@@ -39,6 +40,8 @@ export async function startWorker() {
   const { origin } = (await server.listen()).url;
   const worker = server.getWorker();
   await worker.applyD1Migrations("DB");
+  const { MEDIA } = await worker.getEnv();
+  for (const name of await readdir(`${root}seed/start`)) await MEDIA.put(`media/start-${name}`, new Uint8Array(await readFile(`${root}seed/start/${name}`)).buffer);
   let cookie = "";
   const call = async (method, path, data, headers = {}) => {
     const form = data instanceof FormData;

@@ -5,6 +5,7 @@ Foto-Homepage mit Blog, Vorlesefunktion und eigenem Admin-Bereich. Läuft auf Cl
 - `public/`: Homepage und Editor (`/admin`)
 - `src/`: Server (Anmeldung, Alben, Fotos, Vorlesen)
 - `migrations/`: Datenbank und Startinhalt
+- `seed/`: Startfotos, einmalig in den KV-Speicher geladen (`media/start-….webp`), fehlen deshalb bei `npm run dev`
 
 Texte, Alben und Beiträge liegen in einer D1-Datenbank, Fotos und Aufnahmen im KV-Speicher.
 Albumlinks, Entwürfe und der ElevenLabs-Schlüssel sind nur nach der Anmeldung nutzbar.

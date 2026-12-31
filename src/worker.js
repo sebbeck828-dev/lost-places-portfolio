@@ -1,5 +1,6 @@
 import { SHARE_URL, syncAlbum } from "./google.js";
 import { cleanJpeg } from "./jpeg.js";
+import { serveStatic } from "./static.js";
 import { listVoices, speak, voiceInput } from "./voice.js";
 
 const SESSION_DAYS = 30;
@@ -161,8 +162,7 @@ async function savePhoto(env, { albumId, source = null, pos, full, thumb }) {
 async function removePhotos(env, photos) {
   if (!photos.length) return;
   await env.DB.batch(photos.map((p) => env.DB.prepare("DELETE FROM photos WHERE id = ?").bind(p.id)));
-  // Die Startbilder liegen unter photos/ bei den festen Dateien, nicht im Speicher.
-  await Promise.all(photos.flatMap((p) => [p.src, p.thumb]).filter((k) => k.startsWith("media/")).map((k) => env.MEDIA.delete(k)));
+  await Promise.all(photos.flatMap((p) => [p.src, p.thumb]).map((k) => env.MEDIA.delete(k)));
 }
 
 function albumFields({ title = "", url = "", area, category = "" }) {
@@ -279,11 +279,13 @@ async function deleteAudio(request, env, id) {
 
 /* Dateien */
 
+const MEDIA_TYPES = { jpg: "image/jpeg", webp: "image/webp", mp3: "audio/mpeg" };
+
 async function media(request, env, key) {
   const data = await env.MEDIA.get(key, "arrayBuffer");
   if (!data) return new Response("Nicht gefunden", { status: 404 });
   const headers = {
-    "Content-Type": key.endsWith(".mp3") ? "audio/mpeg" : "image/jpeg",
+    "Content-Type": MEDIA_TYPES[key.split(".").pop()],
     "Cache-Control": "public, max-age=31536000, immutable",
     "X-Content-Type-Options": "nosniff",
     "Accept-Ranges": "bytes",
@@ -323,11 +325,11 @@ async function route(request, env) {
   const { pathname, origin } = new URL(request.url);
   const { method } = request;
   if (pathname.startsWith("/media/")) {
-    return method === "GET" && /^\/media\/[\w-]+\.(jpg|mp3)$/.test(pathname)
+    return method === "GET" && /^\/media\/[\w-]+\.(jpg|webp|mp3)$/.test(pathname)
       ? media(request, env, pathname.slice(1))
       : new Response("Nicht gefunden", { status: 404 });
   }
-  if (!pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+  if (!pathname.startsWith("/api/")) return serveStatic(request);
   if (method === "GET" && pathname === "/api/content") return publicContent(env);
   if (method !== "GET" && request.headers.get("Origin") !== origin) throw new HttpError(403, "Anfrage von einer fremden Seite.");
   if (method === "POST" && pathname === "/api/login") return login(request, env);
