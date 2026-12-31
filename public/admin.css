@@ -20,10 +20,12 @@ label { display: grid; gap: 5px; }
 label.check { display: flex; align-items: center; gap: 10px; }
 .hint, #status { color: var(--dust); font-size: 15px; }
 a { color: inherit; }
+audio { width: 100%; }
+.problem { padding-left: 12px; border-left: 3px solid var(--light); }
+.busy #panel, .busy #tabs { opacity: .5; pointer-events: none; }
 
 .login { max-width: 440px; margin: 12vh auto; padding: 0 20px; display: grid; gap: 18px; }
 #login-error:empty { display: none; }
-.login ol { padding: 10px 0 0 20px; display: grid; gap: 8px; }
 
 .app { height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / minmax(380px, 480px) 1fr; }
 .app > header { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid var(--steel); }

@@ -195,7 +195,7 @@ function renderText(text) {
 }
 
 function player(post) {
-  if (!post.narrate || !audio[post.id]) return [];
+  if (!audio[post.id]) return [];
   const el = make("audio", { controls: true, preload: "none", src: audio[post.id] });
   el.setAttribute("aria-label", `${post.title} anhören`);
   return [make("figure", { className: "listen" }, el, make("figcaption", { textContent: "Vorgelesen von einer KI-Stimme" }))];
@@ -274,12 +274,9 @@ function setUpSections(content) {
 async function load() {
   // Der Editor legt seinen ungespeicherten Stand für die Vorschau hier ab.
   if (preview) return JSON.parse(sessionStorage.getItem("preview"));
-  const [siteData, postData, gallery, audioData] = await Promise.all(["site", "posts", "gallery", "audio"].map(async (name) => {
-    const res = await fetch(`data/${name}.json`, { cache: "no-cache" });
-    if (!res.ok) throw new Error(`${name}.json: HTTP ${res.status}`);
-    return res.json();
-  }));
-  return { site: siteData, posts: postData.posts, albums: gallery.albums, audio: audioData };
+  const res = await fetch("api/content");
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
 }
 
 async function main() {

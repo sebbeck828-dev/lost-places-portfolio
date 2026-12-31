@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Admin: ur.beckxx</title>
+<link rel="icon" href="logo.png">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<form class="login" id="login" hidden>
+  <h1>Admin</h1>
+  <label>Passwort <input id="password" type="password" autocomplete="current-password" required></label>
+  <button class="main">Anmelden</button>
+  <p id="login-error" role="alert"></p>
+</form>
+
+<div class="app" id="app" hidden>
+  <header>
+    <nav id="tabs" aria-label="Bereiche">
+      <button data-tab="seite">Seite</button><button data-tab="fotos">Fotos</button><button data-tab="blog">Blog</button><button data-tab="alben">Alben</button><button data-tab="stimme">Stimme</button>
+    </nav>
+    <span id="status" role="status"></span>
+    <button id="show-preview">Vorschau</button>
+    <button id="logout">Abmelden</button>
+    <button class="main" id="save" disabled>Veröffentlichen</button>
+  </header>
+  <div id="panel"></div>
+  <iframe id="preview" title="Vorschau der Homepage"></iframe>
+</div>
+
+<dialog id="picker"><header><h2>Foto auswählen</h2><button id="picker-close">Abbrechen</button></header><div class="thumbs" id="picker-grid"></div></dialog>
+<script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "urbeckxx",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": ["/api/*", "/media/*"] },
+  // Die IDs trägt wrangler beim ersten Veröffentlichen ein.
+  "d1_databases": [{ "binding": "DB", "database_name": "urbeckxx", "migrations_dir": "migrations" }],
+  "kv_namespaces": [{ "binding": "MEDIA" }],
+  "triggers": { "crons": ["17 * * * *"] },
+  "observability": { "enabled": true }
+}
