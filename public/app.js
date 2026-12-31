@@ -5,6 +5,7 @@ const GAP = 620; // Abstand zweier Bilder im Flur, in px Tiefe
 const TOUR_LENGTH = 12;
 
 let audio;
+let albumsById;
 let site, posts, photosById;
 let list = []; // Fotos, durch die die Großansicht blättert
 let index = 0;
@@ -201,10 +202,18 @@ function player(post) {
   return [make("figure", { className: "listen" }, el, make("figcaption", { textContent: "Vorgelesen von einer KI-Stimme" }))];
 }
 
+function gallery(post) {
+  const album = albumsById.get(post.album);
+  if (!album) return [];
+  const grid = make("div", { className: "grid" });
+  fillGrid(grid, album.photos);
+  return [make("section", { className: "post-album" }, make("h2", { textContent: "Fotos" }), grid)];
+}
+
 function followHash() {
   const post = posts.find((p) => location.hash === `#blog/${p.id}`);
   if (!post) return $("post").close();
-  $("post-body").replaceChildren(dateLine(post), make("h1", { textContent: post.title || "Ohne Titel" }), ...player(post), ...renderText(post.text));
+  $("post-body").replaceChildren(dateLine(post), make("h1", { textContent: post.title || "Ohne Titel" }), ...player(post), ...renderText(post.text), ...gallery(post));
   if (!$("post").open) $("post").showModal();
   $("post").scrollTop = 0;
 }
@@ -294,6 +303,7 @@ async function main() {
       for (const p of photos) photosById.set(p.id, p);
       return { ...album, photos: photos.filter((p) => !p.edit.hidden) };
     }).filter((a) => a.photos.length);
+    albumsById = new Map(albums.map((a) => [a.id, a]));
     const places = albums.filter((a) => a.area !== "bike");
     const archive = places.flatMap((a) => a.photos);
     const bike = albums.filter((a) => a.area === "bike").flatMap((a) => a.photos);

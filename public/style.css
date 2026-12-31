@@ -102,6 +102,9 @@ footer a:hover { color: var(--light); }
 dialog { width: 100vw; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 0; background: #050606; color: var(--light); }
 .post { padding: 72px var(--pad); }
 .post article { max-width: 42em; margin: auto; }
+.post-album { margin-top: 48px; }
+.post-album .tile { --row: clamp(140px, 20vw, 210px); }
+.post-album .tile img { height: 100%; max-width: none; max-height: none; margin: 0; }
 .listen { margin: 24px 0 32px; }
 .listen audio { display: block; width: 100%; color-scheme: dark; }
 .listen figcaption { margin-top: 8px; color: var(--dust); font-size: 15px; }

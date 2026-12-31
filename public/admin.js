@@ -148,7 +148,7 @@ function check(label, checked, onchange) {
 
 function select(label, object, key, options) {
   const el = make("select", {}, ...options.map(([value, text]) => make("option", { value, textContent: text })));
-  el.value = object[key];
+  el.value = object[key] ?? "";
   el.onchange = () => {
     object[key] = el.value;
     refresh();
@@ -353,6 +353,7 @@ function blogPanel() {
       button("Foto einfügen", () => pickPhoto((id) => insert(`\n\n[foto:${id}]\n\n`)))),
     text,
     check("Auf der Homepage zeigen", post.published, (on) => { post.published = on; }),
+    make("div", { className: "group" }, make("h2", { textContent: "Album" }), ...postAlbum(post)),
     make("div", { className: "group" }, make("h2", { textContent: "Vorlesen" }), ...narration(post)),
   ];
 }
@@ -454,15 +455,37 @@ function upload(album, files) {
   });
 }
 
-function syncAlbum(album) {
-  run("Album wird abgeglichen …", async () => {
-    // Der Server holt immer nur ein paar Fotos auf einmal.
-    for (;;) {
-      const { added, remaining, total, error } = await api("POST", `albums/${album.id}/sync`);
-      if (!added || !remaining) return error || `Abgeglichen: ${total} Fotos.`;
-      $("status").textContent = `${total - remaining} von ${total} Fotos geholt …`;
-    }
-  });
+async function syncAlbum(id) {
+  // Der Server holt immer nur ein paar Fotos auf einmal.
+  for (;;) {
+    const { added, remaining, total, error } = await api("POST", `albums/${id}/sync`);
+    if (!added || !remaining) return error || `Abgeglichen: ${total} Fotos.`;
+    $("status").textContent = `${total - remaining} von ${total} Fotos geholt …`;
+  }
+}
+
+function postAlbum(post) {
+  const known = albums.some((a) => a.id === post.album);
+  const link = make("input", { type: "url", placeholder: "https://photos.app.goo.gl/…" });
+  const add = () => {
+    const url = link.value.trim();
+    if (!url) return;
+    run("Album wird geholt …", async () => {
+      const { id } = albums.find((a) => a.url === url) ?? await api("POST", "albums", { url });
+      post.album = id;
+      return `${await syncAlbum(id)} Jetzt noch veröffentlichen.`;
+    });
+  };
+  return [
+    select("Diese Fotos unter dem Beitrag zeigen", post, "album", [
+      ["", "Kein Album"],
+      ...(post.album && !known ? [[post.album, "Gelöschtes Album"]] : []),
+      ...albums.map((a) => [a.id, `${a.title || "Ohne Titel"} (${a.photos.length})`]),
+    ]),
+    make("label", {}, "Oder neuer Link aus Google Fotos", link),
+    button("Album holen", add),
+    hint("Ein neues Album erscheint auch im Archiv. Titel, Bereich und Kategorie änderst du unter „Alben“."),
+  ];
 }
 
 function albumPanel() {
@@ -487,7 +510,7 @@ function albumPanel() {
         select("Kategorie für alle Fotos darin", album, "category", categoryOptions("Keine")),
         ...(saved.error ? [make("p", { className: "problem", textContent: saved.error })] : []),
         make("div", { className: "row" },
-          ...(saved.url ? [button("Jetzt abgleichen", () => syncAlbum(saved))] : []),
+          ...(saved.url ? [button("Jetzt abgleichen", () => run("Album wird abgeglichen …", () => syncAlbum(saved.id)))] : []),
           button("Fotos hochladen", () => files.click()),
           ...["↑", "↓"].map((text, k) => {
             const b = button(text, () => move(i, k ? 1 : -1), { disabled: k ? i === albums.length - 1 : i === 0 });
